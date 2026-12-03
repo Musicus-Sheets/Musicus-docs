@@ -56,9 +56,10 @@ because many decisions in this document refer back to them.
   [`crates/musicus-api`], [Shared library: JSON types of the REST API and the annotation format.],
   [`crates/musicus-server`], [The server binary: HTTP API, database, file store, CLI.],
   [`crates/musicus-web`], [The web client (Dioxus, compiled to WebAssembly) and its JavaScript bridge.],
-  [`e2e/`], [Browser smoke test (Playwright).],
+  [`e2e/`], [Browser tests (Playwright): smoke, German, pseudo-locale, outage.],
   [`scripts/fetch-pdfjs.sh`], [Downloads the pinned pdf.js build into the client's `public/` folder.],
   [`Dockerfile`, `compose.yaml`, `deploy/`], [Container image, Compose setup, Caddy configuration.],
+  [`.devcontainer/`], [Dev container for development and coding agents: the toolchain of CI, browsers for the end-to-end tests, a non-root user without extra privileges. Not shipped.],
   [`prototypes/`], [Throw-away benchmarks that validated the design. Not part of the product.],
   [`docs/technical/`], [This document (a git submodule).],
 )
