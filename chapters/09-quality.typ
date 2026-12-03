@@ -31,16 +31,22 @@ without opening a port, so they run in parallel and need no set-up.
 Every pull request, the merge queue and every push to `main` run the
 workflow `Tests` (`.github/workflows/tests.yml`). The Rust tests run once,
 instrumented for line coverage (cargo-nextest with cargo-llvm-cov); in
-parallel a release build of server and web client is made, and each browser
-test runs against it in a job of its own (Chromium; `smoke` also in Firefox,
-which does not block). The job `tests` then collects every result:
+parallel a release build of the web client and an instrumented release build
+of the server are made, and each browser test runs against them in a job of
+its own (Chromium; `smoke` also in Firefox, which does not block). Every
+server process started by a browser test writes a coverage profile when it
+stops. The job `tests` then collects every result:
 
 - *Report.* `scripts/test-report.py` lists every test with its state, compares
   them with the last successful run on `main` (newly failing, still failing,
   fixed, no longer run, new), and adds line coverage per crate and the
-  requirement coverage: the share of implemented or verified must/should
-  requirements that name a test (`verified_by`) and whether that test passed.
-  Proposed and accepted requirements are not counted. The full report is the
+  requirement coverage. A line counts as covered when the Rust tests or the
+  server during the required browser tests reached it; the report shows both
+  parts and the total. The browser code itself (the WebAssembly client and the
+  pdf.js bridge) is not measured. The requirement coverage is the share of
+  implemented or verified must/should requirements that name a test
+  (`verified_by`), and whether that test passed. Proposed and accepted
+  requirements are not counted. The full report is the
   job summary; a short one is a comment on the pull request, updated in place.
 - *Merge gate.* The job `tests` is the required check. It fails when a test
   failed, when a test passed only on its retry (flaky), when a doctest failed,
@@ -49,7 +55,8 @@ which does not block). The job `tests` then collects every result:
 *History of `main`.* After every push to `main`, the job `history` shows the
 last 15 runs in the issue "Tests on main" (label `test-history`, pinned):
 key figures, tests per run with the result of each run, the tests that were
-not always green, the change of line coverage per run, coverage per crate,
+not always green, the change of line coverage per run (compared only between
+runs that measured it the same way), coverage per crate,
 and the requirement coverage per goal (each requirement counted for every
 goal it refines, through its feature). The charts are SVG files drawn by
 `scripts/test-history.py`. They live on the branch `test-history` together
