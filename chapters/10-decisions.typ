@@ -396,7 +396,10 @@ the introduction.
    server sends no prose: part names are composed in the browser from
    their components, and errors become codes (@i18n). The search index
    stores the key spellings of every shipped language, so a new language
-   needs one index rebuild.],
+   needs one index rebuild. The browser's collator cannot run in the host's
+   unit tests, so functions that sort take the comparison as a parameter
+   (@quality); the language-specific order itself is tested only in the
+   browser.],
 )
 
 == Updates in two parts, with a downgrade window (partly implemented) <d-update-model>

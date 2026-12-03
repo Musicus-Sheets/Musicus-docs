@@ -26,7 +26,7 @@ chapter describes the target and marks what exists. Shipped: English and German.
   columns: (auto, 1fr),
   [Unit], [Purpose],
   [`musicus-i18n`], [Message catalogue (`locales/<lang>/<area>.ftl`), build-time generated typed functions, English fallback per message, the pseudo-locale for tests, and the search tables (key spellings, connecting words) the server uses.],
-  [`musicus-web::locale`], [Chooses the language from `navigator.languages`, sets `<html lang>`, formats dates, numbers and sizes through `Intl`, and provides the collator for sorted lists.],
+  [`musicus-web::locale`], [Chooses the language from `navigator.languages`, sets `<html lang>`, formats dates, numbers and sizes through `Intl`, and provides the comparison for sorted lists: `compare` asks `Intl.Collator`, the pure `order` interprets its answer (ties by code point; natural order if the collator fails). Functions that sort take the comparison as a parameter, so they are unit-tested on the host (@quality).],
   [`musicus-api::naming`], [Composes part names from components with the words of the UI language (`NameWords`).],
   [`musicus-server::part_index`], [Indexes the components of part names plus every key spelling of the shipped languages for the library search.],
 )

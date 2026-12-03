@@ -7,6 +7,7 @@
   [Level], [Where], [What it covers],
   [Unit], [`musicus-api`], [Encoding round trips including coordinate extremes, size of a typical page, rejection of malformed layers, merge cases, `double_option` and roles.],
   [Unit], [`musicus-server`], [Blob store (hashing, deduplication, size limit, cleanup), LRU cache, login limiter, cookie parsing, PDF processing, FTS query building, date validation.],
+  [Unit], [`musicus-web`], [On the host, without a browser: the connection state machine (banners, when a reload is safe), error texts, and the order, search and suggestions of lists (picker, tag suggestions, part names, import and library lists) with a comparison the test chooses.],
   [Integration], [`musicus-server/tests/api.rs`], [The full router against a temporary data directory: login, sessions and CSRF; access control and 404s; Range and ETag; upload versioning; annotation revisions, conflicts, privacy and migration; programmes and search; user administration.],
   [End to end], [`e2e/smoke.mjs`], [Playwright drives Chromium against a running server: admin set-up, upload, groups, invites, search, prefetch, rendering, drawing, saving, reload, page turns, privacy, and no browser errors.],
   [End to end], [`e2e/german.mjs`], [The browser asks for German: German texts, part names with German key names, dates, search and sorting with umlauts.],
@@ -25,6 +26,14 @@ scripts/run-e2e.sh smoke    # also german, pseudo, outage: fresh server, as in C
 
 The integration tests call the router directly (`tower::ServiceExt::oneshot`)
 without opening a port, so they run in parallel and need no set-up.
+
+The client's unit tests run on the host, where every call into the browser's
+JavaScript fails. Client logic that needs a browser function therefore gets
+it as a parameter: functions that sort take the comparison, the client passes
+the browser's collator, and a test passes its own. The tests run the code the
+browser runs, with no second code path for the host; the browser's
+language-specific order itself is checked only by the end-to-end test
+`e2e/german.mjs`.
 
 == Continuous integration <quality-ci>
 
