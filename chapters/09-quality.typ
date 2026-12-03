@@ -9,6 +9,9 @@
   [Unit], [`musicus-server`], [Blob store (hashing, deduplication, size limit, cleanup), LRU cache, login limiter, cookie parsing, PDF processing, FTS query building, date validation.],
   [Integration], [`musicus-server/tests/api.rs`], [The full router against a temporary data directory: login, sessions and CSRF; access control and 404s; Range and ETag; upload versioning; annotation revisions, conflicts, privacy and migration; programmes and search; user administration.],
   [End to end], [`e2e/smoke.mjs`], [Playwright drives Chromium against a running server: admin set-up, upload, groups, invites, search, prefetch, rendering, drawing, saving, reload, page turns, privacy, and no browser errors.],
+  [End to end], [`e2e/german.mjs`], [The browser asks for German: German texts, part names with German key names, dates, search and sorting with umlauts.],
+  [End to end], [`e2e/pseudo.mjs`], [Pseudo-locale run: every visible text comes from the message catalogue, no button text overflows.],
+  [End to end], [`e2e/outage.mjs`], [Open clients while the server stops, starts again or the network is lost: pending markings are saved, banners appear and disappear (@updates-clients).],
 )
 
 Commands:
@@ -17,11 +20,44 @@ Commands:
 cargo test
 cargo clippy --all-targets
 cargo clippy -p musicus-web --target wasm32-unknown-unknown
-node e2e/smoke.mjs <invite-url> some.pdf <screenshot-dir>
+scripts/run-e2e.sh smoke    # also german, pseudo, outage: fresh server, as in CI
 ```
 
 The integration tests call the router directly (`tower::ServiceExt::oneshot`)
 without opening a port, so they run in parallel and need no set-up.
+
+== Continuous integration <quality-ci>
+
+Every pull request, the merge queue and every push to `main` run the
+workflow `Tests` (`.github/workflows/tests.yml`). The Rust tests run once,
+instrumented for line coverage (cargo-nextest with cargo-llvm-cov); in
+parallel a release build of server and web client is made, and each browser
+test runs against it in a job of its own (Chromium; `smoke` also in Firefox,
+which does not block). The job `tests` then collects every result:
+
+- *Report.* `scripts/test-report.py` lists every test with its state, compares
+  them with the last successful run on `main` (newly failing, still failing,
+  fixed, no longer run, new), and adds line coverage per crate and the
+  requirement coverage: the share of implemented or verified must/should
+  requirements that name a test (`verified_by`) and whether that test passed.
+  Proposed and accepted requirements are not counted. The full report is the
+  job summary; a short one is a comment on the pull request, updated in place.
+- *Merge gate.* The job `tests` is the required check. It fails when a test
+  failed, when a test passed only on its retry (flaky), when a doctest failed,
+  or when results are missing because a build or job failed.
+
+*History of `main`.* After every push to `main`, the job `history` shows the
+last 15 runs in the issue "Tests on main" (label `test-history`, pinned):
+key figures, tests per run with the result of each run, the tests that were
+not always green, the change of line coverage per run, coverage per crate,
+and the requirement coverage per goal (each requirement counted for every
+goal it refines, through its feature). The charts are SVG files drawn by
+`scripts/test-history.py`. They live on the branch `test-history` together
+with the report of each of the 15 runs, so the history does not depend on
+workflow artifacts, which GitHub deletes after 90 days. That branch is a
+single commit, replaced on every run. Runs on `main` are not cancelled by a
+newer push, so every commit has a result. The job only informs: a failure
+there does not fail the run.
 
 == Prototypes
 
