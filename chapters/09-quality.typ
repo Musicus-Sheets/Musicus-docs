@@ -66,6 +66,20 @@ single commit, replaced on every run. Runs on `main` are not cancelled by a
 newer push, so every commit has a result. The job only informs: a failure
 there does not fail the run.
 
+*Documentation.* The workflow `Agent docs` (`.github/workflows/agent-docs.yml`,
+required check `check`) runs `docs/agents/check.py --since <base>` on every
+pull request and in the merge queue; the release pipeline runs it too. Besides
+the consistency of the agent documentation it checks that the documentation
+moves with the change: changed code needs a change under `docs/agents/`
+(locally a reason in `AGENT_DOCS_UNCHANGED` turns this error into a warning; CI
+does not set it). An added, changed or removed design decision in
+`docs/agents/decisions.md` without a new pointer of this document's submodule
+(`docs/technical`) gives a reminder, shown as a warning on the pull request, to
+check whether this document describes it. It never fails: not every decision
+changes what this document says, but each one must be checked. The
+optional pre-commit hook (`.githooks/pre-commit`) runs the same checks on the
+staged changes.
+
 == Prototypes
 
 `prototypes/` contains the benchmarks that tested the design's
